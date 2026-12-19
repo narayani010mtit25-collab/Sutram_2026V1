@@ -477,8 +477,92 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Syncs the Timeline page's top #activeStageTimer card (badge, phase,
+  // title, mini-timeline window, and countdown eyebrow) with whichever
+  // milestone node is active in the vertical timeline.
+  function renderStageCard() {
+    const card = document.getElementById("activeStageTimer");
+    const nodes = Array.from(document.querySelectorAll("[data-vtl-timeline] [data-vtl-node]"));
+    if (!card || !nodes.length) return;
+
+    let currentIndex = nodes.findIndex((n) => n.classList.contains("current"));
+    if (currentIndex === -1) currentIndex = nodes.length - 1;
+
+    const currentNode = nodes[currentIndex];
+    const nodeDate = currentNode.getAttribute("data-date") || "";
+    const nodeEndDate = currentNode.getAttribute("data-end-date") || nodeDate;
+    const isLiveNow = nodeDate <= referenceToday && referenceToday <= nodeEndDate;
+    const allDone = currentNode.classList.contains("done") && nodeEndDate < referenceToday;
+
+    const badgeEl = card.querySelector(".stage-live-badge");
+    if (badgeEl) {
+      const label = allDone ? "COMPLETED" : isLiveNow ? "LIVE NOW" : "UP NEXT";
+      badgeEl.innerHTML = `<span class="stage-live-dot"></span>\n              ${label}`;
+    }
+
+    const phaseEl = card.querySelector(".stage-card-phase");
+    const nodePhase = currentNode.querySelector(".vtl-phase-badge");
+    if (phaseEl && nodePhase) phaseEl.textContent = nodePhase.textContent.trim();
+
+    const titleEl = card.querySelector(".stage-card-title");
+    const nodeTitle = currentNode.querySelector(".vtl-card-milestone");
+    if (titleEl && nodeTitle) titleEl.textContent = nodeTitle.textContent.trim();
+
+    const eyebrowEl = card.querySelector(".stage-countdown-eyebrow");
+    if (eyebrowEl) {
+      eyebrowEl.textContent = allDone ? "Completed" : isLiveNow ? "Closes in" : "Starts in";
+    }
+
+    const miniEl = card.querySelector(".stage-mini-timeline");
+    if (miniEl) {
+      const windowStart = Math.max(0, Math.min(currentIndex - 1, nodes.length - 3));
+      const windowNodes = nodes.slice(windowStart, windowStart + 3);
+      miniEl.innerHTML = "";
+
+      windowNodes.forEach((n, idx) => {
+        const stateClass = n.classList.contains("done")
+          ? "stage-milestone--done"
+          : n.classList.contains("current")
+            ? "stage-milestone--active"
+            : "stage-milestone--future";
+
+        const item = document.createElement("div");
+        item.className = `stage-milestone ${stateClass}`;
+
+        const dot = document.createElement("div");
+        dot.className = "stage-milestone-dot";
+
+        const content = document.createElement("div");
+        content.className = "stage-milestone-content";
+
+        const lbl = document.createElement("span");
+        lbl.className = "stage-milestone-label";
+        lbl.textContent = (n.querySelector(".vtl-card-milestone")?.textContent || "").trim();
+
+        const dt = document.createElement("span");
+        dt.className = "stage-milestone-date";
+        dt.textContent = (n.querySelector(".vtl-card-date")?.textContent || "").trim();
+
+        content.appendChild(lbl);
+        content.appendChild(dt);
+        item.appendChild(dot);
+        item.appendChild(content);
+        miniEl.appendChild(item);
+
+        if (idx < windowNodes.length - 1) {
+          const track = document.createElement("div");
+          track.className = n.classList.contains("done")
+            ? "stage-mini-track"
+            : "stage-mini-track stage-mini-track--future";
+          miniEl.appendChild(track);
+        }
+      });
+    }
+  }
+
   renderTimelineDropdowns();
   renderVerticalTimeline();
+  renderStageCard();
   renderCountdown();
 
   // Prize Pool reveal — clicking the badge opens a full-page grand
