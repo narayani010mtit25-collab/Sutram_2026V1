@@ -434,9 +434,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (labelEl) labelEl.textContent = `${milestoneLabel || "Milestone"} in`;
       if (dateEl) {
-        dateEl.textContent = new Date(`${displayDateStr}T00:00:00`).toLocaleDateString("en-IN", {
-          weekday: "long", day: "numeric", month: "long", year: "numeric",
-        });
+        const displayDate = new Date(`${displayDateStr}T00:00:00`);
+        const dateFmt = { weekday: "long", day: "numeric", month: "long" };
+        if (displayDate.getFullYear() !== 2027) dateFmt.year = "numeric";
+        dateEl.textContent = displayDate.toLocaleDateString("en-IN", dateFmt);
       }
 
       function tick() {

@@ -31,8 +31,8 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "01.11 | MENTORSHIP", hex: "0xT4", yFrac: 0.52, flank: -1 },
     { label: "20.11 | PROTO_SUBMIT", hex: "0xT5", yFrac: 0.62, flank: 1 },
     { label: "05.12 | TOP_25_SELECTED", hex: "0xT6", yFrac: 0.72, flank: -1 },
-    { label: "26.12 | FINALE_START", hex: "0xT7", yFrac: 0.82, flank: -1 },
-    { label: "27.12 | WINNERS", hex: "0xT8", yFrac: 0.92, flank: 1 }
+    { label: "17.01 | FINALE_START", hex: "0xT7", yFrac: 0.82, flank: -1 },
+    { label: "18.01 | WINNERS", hex: "0xT8", yFrac: 0.92, flank: 1 }
   ];
 
   // Traveling Telemetry Pulses along side conduits
